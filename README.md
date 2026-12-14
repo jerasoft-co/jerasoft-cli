@@ -13,6 +13,36 @@ bun src/cli.ts --catalog ../jerasoft-skills/release
 
 Sem argumentos em um terminal, use as setas, Espaço para seleção múltipla, / para pesquisar e Enter para revisar. Esc cancela. Fora de um terminal use comandos explícitos. A tela **Agentes e harnesses** mostra primeiro os detectados, já marcados. Espaço alterna o agente, a marca todos ou limpa a seleção e Enter confirma. Desmarque os destinos que não deseja usar. A seleção vale para a sessão.
 
+## Setup unificado
+
+Abra o terminal no projeto e rode `jera setup`. Skills começa marcado. Use Espaço para alternar cada componente e Enter para avançar. Confira os destinos e escolha Aplicar seleção. Se quiser apenas Brand ou MCP, desmarque Skills. Também é possível selecionar diretamente por comando.
+
+```sh
+jera setup --profile essencial --brand --mcp --dry-run
+jera setup --profile essencial --brand --mcp
+jera setup --brand
+jera setup --mcp
+jera setup --profile completo --project -a codex,cursor
+```
+
+| Seleção | Onde atua | Acesso |
+| --- | --- | --- |
+| --profile | Skills globais ou do projeto, conforme os agentes | Leitura de jerasoft-co/jerasoft-skills ou catálogo local |
+| --brand | Executa brand init no diretório atual com os padrões do projeto | Leitura de jerasoft-co/portfolio-jerasoft |
+| --mcp | Jera Control e quatro skills do Codex no perfil do usuário | Bun instalado, rede do serviço, conta ativa e chave pessoal do Jera Control |
+
+O perfil completo inclui todos os perfis de skills. Brand e MCP são escolhas separadas. As opções --project, --agent e --root só direcionam os perfis. As opções explícitas dispensam a tela de componentes. A simulação mostra o plano local de Brand e MCP sem validar credenciais desses serviços. O catálogo remoto ainda requer autenticação para listar os perfis. Use --catalog para testar localmente. Em --demo-dir, Brand e MCP só são permitidos com --dry-run no setup.
+
+A execução valida o plano, aplica Brand, conecta o MCP e instala os perfis selecionados, nessa ordem. Em caso de erro, para na etapa que falhou. Etapas anteriores podem permanecer aplicadas. O comando skills restore cobre apenas os perfis. Confira as alterações de Brand no controle de versão do projeto.
+
+### Autenticação
+
+O login por dispositivo usa a mesma GitHub App e o mesmo cofre do Brand. O token de usuário só acessa repositórios permitidos ao usuário e à instalação da App. Um colaborador externo com leitura pode usar a integração correspondente. O CLI não consulta a lista de membros da organização. Em CI, GH_TOKEN tem precedência e segue as permissões da credencial fornecida. auth status indica presença de credencial e não comprova leitura das releases.
+
+Para conectar o Jera Control pela primeira vez, informe a URL de Integrações → MCP quando solicitada ou passe --mcp-url com --mcp. Use a URL terminada em /api/v2/mcp, sem credenciais. O CLI verifica o SHA-256 do conector Bun antes de executá-lo. Se a versão divergir, confira o painel e atualize o CLI. Digite a chave pessoal somente no prompt oculto do conector. Ele usa o cofre do sistema, verifica a conexão e sincroniza as quatro skills em ~/.codex/skills. Uma instalação já configurada reutiliza endereço e chave. Sem chave, o cadastro exige terminal mesmo com --yes.
+
+O registro stdio jera_control é acrescentado ao config.toml em CODEX_HOME ou ~/.codex após a verificação. Uma entrada incompatível é preservada e interrompe a operação. Abra uma nova sessão do Codex e consulte jera_status. O conector confere as atualizações das skills nessa chamada. O logout do GitHub não revoga a chave do Jera Control.
+
 ## Destinos de instalação
 
 O CLI usa diretamente detectAgents e getSupportedAgents de skills 1.11.0, a biblioteca do npx skills. A detecção considera sinais de configuração e diretórios, inclusive de ferramentas que podem já ter sido desinstaladas. O catálogo tem 78 agentes e o destino Universal. Eve e PromptScript só aceitam o escopo de projeto. Sem detecções compatíveis, o padrão é Universal.

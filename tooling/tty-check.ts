@@ -13,11 +13,12 @@ try {
     const p = Bun.spawn(
       [
         runtime,
-        "dist/cli.js",
+        resolve("dist/cli.js"),
         "--catalog",
         resolve("../jerasoft-skills/release"),
       ],
       {
+        cwd: home,
         env: {
           PATH: process.env.PATH!,
           HOME: home,
@@ -44,6 +45,20 @@ try {
     }
     try {
       await wait("Ambiente de desenvolvimento", "\r");
+      await wait("O que configurar?", " ");
+      await wait("○  Skills de desenvolvimento", "\x1b[B ");
+      await wait("✓  Brand JeraSoft", "\x1b[B ");
+      await wait("✓  Jera Control MCP", "\r");
+      await wait("URL de Integrações", "https://example.invalid/api/v2/mcp\r");
+      await wait("Revisar 2 alterações", "\r");
+      await wait("Ambiente de desenvolvimento", "\r");
+      if (
+        [".jerasoft", ".jera-control", "AGENTS.md", ".codex/config.toml"].some(
+          (file) => existsSync(join(home, file)),
+        )
+      )
+        throw Error("Cancelamento gravou dados.");
+      await wait("O que configurar?", "\r");
       await wait("Configurar ambiente", "/terminal");
       await wait("Buscar › terminal", "\r");
       await wait("✓  Codex", "/claude-code");
