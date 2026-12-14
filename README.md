@@ -2,7 +2,18 @@
 
 Inicializador de ambiente em TypeScript, desenvolvido com Bun. O pacote contém o cliente público e o protocolo do Brand CLI 1.3.0. Skills, ativos, credenciais e contratos privados ficam fora da distribuição.
 
-## Uso local
+## Início rápido
+
+Abra o terminal no projeto e escolha um dos comandos abaixo.
+
+```sh
+npx @jerasoft/cli
+bunx --bun @jerasoft/cli
+```
+
+Selecione **Configurar ambiente**. Para usar a distribuição privada, autorize a GitHub App **JeraSoft Developer CLI** com a conta que tem acesso aos repositórios da equipe.
+
+## Desenvolvimento local
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
@@ -58,7 +69,7 @@ O escopo padrão é global. Use --project para instalar nas pastas do projeto at
 
 Cada destino distinto recebe uma cópia. Agentes com a mesma pasta enxergam as mesmas skills mesmo que apenas um esteja marcado. Um link de diretório para a pasta compartilhada .agents/skills também é agrupado. O cliente não cria links nem escreve por links de skills individuais. Os backups das pastas alteradas compartilham um ID. Em caso de erro o instalador tenta desfazer as escritas anteriores. Para desfazer manualmente o último lote, repita a seleção e o escopo em skills restore.
 
-## Exemplos após publicação
+## Exemplos
 
 ```sh
 bunx --bun @jerasoft/cli@0.2.0
@@ -91,5 +102,5 @@ O contrato de marca continua vindo do repositório canônico. O módulo src/bran
 
 O estado e os backups ficam ao lado do destino, em .<nome>-jera. Arquivos externos iguais podem ser adotados após revisão. Arquivos diferentes bloqueiam o lote. A auditoria mede integridade dos arquivos gerenciados e não analisa vulnerabilidades. A restauração desfaz a última operação e gera um novo backup. Se houver interrupção abrupta, inspecione a pasta active e os backups antes de intervir. Mantenha esses dados fora do versionamento do projeto.
 
-A publicação está bloqueada por private: true. O pacote deve passar por revisão, testes e inspeção do tarball antes de qualquer release.
+O pacote público inclui apenas o executável, o README e os metadados npm.
 

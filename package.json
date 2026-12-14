@@ -1,7 +1,14 @@
 {
   "name": "@jerasoft/cli",
   "version": "0.2.0",
-  "private": true,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jerasoft-co/jerasoft-cli.git"
+  },
   "type": "module",
   "description": "Ambiente de desenvolvimento e identidade JeraSoft",
   "license": "UNLICENSED",
