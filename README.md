@@ -15,9 +15,10 @@ Sem argumentos em um terminal, use as setas, Espaço para seleção múltipla, /
 
 ## Setup unificado
 
-Abra o terminal no projeto e rode `jera setup`. Skills começa marcado. Use Espaço para alternar cada componente e Enter para avançar. Confira os destinos e escolha Aplicar seleção. Se quiser apenas Brand ou MCP, desmarque Skills. Também é possível selecionar diretamente por comando.
+Abra o terminal no projeto e rode `jera setup`. A tela mostra as tecnologias encontradas e sugere os perfis na mesma lista das integrações. Use Espaço para alternar cada componente e Enter para avançar. Confira os destinos e escolha Aplicar seleção. Se quiser apenas Brand ou MCP, desmarque os perfis. Também é possível selecionar diretamente por comando.
 
 ```sh
+jera setup --profile auto --dry-run
 jera setup --profile essencial --brand --mcp --dry-run
 jera setup --profile essencial --brand --mcp
 jera setup --brand
@@ -30,6 +31,12 @@ jera setup --profile completo --project -a codex,cursor
 | --profile | Skills globais ou do projeto, conforme os agentes | Leitura de jerasoft-co/jerasoft-skills ou catálogo local |
 | --brand | Executa brand init no diretório atual com os padrões do projeto | Leitura de jerasoft-co/portfolio-jerasoft |
 | --mcp | Jera Control e quatro skills do Codex no perfil do usuário | Bun instalado, rede do serviço, conta ativa e chave pessoal do Jera Control |
+
+A tela interativa marca Essencial e Animação mesmo sem GSAP. Sugere Frontend para projetos web e React para React, Next.js ou React Native. Planejamento e Design são opcionais. Brand inicia marcada fora da demonstração. MCP inicia desmarcado. Espaço alterna um item, a marca ou desmarca todos e a revisão começa em Cancelar. Na demonstração a lista oferece apenas perfis.
+
+A detecção lê os manifestos na raiz atual, client, frontend, web e até 64 subpastas imediatas em cada uma de apps e packages. Também reconhece index.html, .dproj e .dpr. Não executa scripts. Para bases maiores ou com stacks diferentes, rode na pasta do aplicativo desejado.
+
+Em scripts, --profile auto usa apenas os perfis sugeridos. Acrescente --brand ou --mcp se quiser incluir as integrações. Uma lista explícita substitui as sugestões, por exemplo --profile essencial,react. Os IDs do catálogo 0.2.0 são essencial, frontend, react, animacao, planejamento, design e completo. O perfil terminal foi retirado. skills update preserva instalações que saíram do catálogo e continua atualizando os itens disponíveis.
 
 O perfil completo inclui todos os perfis de skills. Brand e MCP são escolhas separadas. As opções --project, --agent e --root só direcionam os perfis. As opções explícitas dispensam a tela de componentes. A simulação mostra o plano local de Brand e MCP sem validar credenciais desses serviços. O catálogo remoto ainda requer autenticação para listar os perfis. Use --catalog para testar localmente. Em --demo-dir, Brand e MCP só são permitidos com --dry-run no setup.
 

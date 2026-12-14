@@ -207,3 +207,21 @@ test("menu rola e remove caracteres de controle", () => {
   expect(screen).not.toContain("\x1b[5m");
   expect(screen.split("\n").length).toBeLessThanOrEqual(24);
 });
+
+test("atualiza skills restantes e preserva a retirada sem perder o backup", async () => {
+  const root = join(temp(), "skills");
+  (await plan(root, fixture().source, ["base"], "profiles")).apply();
+  const next = fixture("dois").source;
+  next.manifest.skills = next.manifest.skills.filter((s) => s.name === "beta");
+  const update = await plan(root, next, [], "update");
+  expect(update.rows).toContainEqual({ name: "alpha", action: "preservar" });
+  update.apply();
+  expect(readFileSync(join(root, "alpha/SKILL.md"), "utf8")).toBe("um");
+  expect(readFileSync(join(root, "beta/SKILL.md"), "utf8")).toBe("dois");
+  expect(inventory(root).map((i) => i.status)).toEqual(["íntegra", "íntegra"]);
+  restore(root);
+  expect(readFileSync(join(root, "beta/SKILL.md"), "utf8")).toBe("um");
+  await expect(plan(root, next, ["alpha"], "names")).rejects.toThrow(
+    "Seleção ausente",
+  );
+});

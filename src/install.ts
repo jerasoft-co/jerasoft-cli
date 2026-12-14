@@ -221,11 +221,13 @@ export async function plan(
     fail("Nenhuma skill selecionada ou gerenciada.");
   const matches = (e: Source["manifest"]["skills"][number], s: string) =>
     mode === "profiles" ? e.profiles.includes(s) : e.name === s;
-  for (const s of chosen)
-    if (!source.manifest.skills.some((e) => matches(e, s)))
-      fail("Seleção ausente no catálogo: " + s);
   const changes: Change[] = [];
   const rows: { name: string; action: string }[] = [];
+  for (const s of chosen) {
+    if (source.manifest.skills.some((e) => matches(e, s))) continue;
+    if (mode !== "update") fail("Seleção ausente no catálogo: " + s);
+    rows.push({ name: s, action: "preservar" });
+  }
   for (const e of source.manifest.skills.filter((e) =>
     chosen.some((s) => matches(e, s)),
   )) {

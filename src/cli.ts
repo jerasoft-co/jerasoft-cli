@@ -13,6 +13,7 @@ import { discover, initialAgents, targets, type Target } from "./agents";
 import { multiPlan, latestBatch } from "./batch";
 import { countLabel, interactive, select, type Choice } from "./ui";
 import { controlUrl, endpoint, planControl } from "./control";
+import { detectProject, setupMenu } from "./setup";
 const help =
   "JeraSoft Developer CLI " +
   version +
@@ -21,6 +22,7 @@ const help =
     "jera                                      Abrir menu",
     "jera setup                                Escolher skills, Brand e Jera Control",
     "jera agents                               Listar agentes, detecção e pastas",
+    "jera setup --profile auto --dry-run       Simular perfis sugeridos",
     "jera setup --profile essencial,frontend    Instalar perfis",
     "jera skills catalog                        Ver catálogo e perfis",
     "jera skills install NOME ...               Instalar por nome",
@@ -70,14 +72,6 @@ async function confirm(title: string, description: string) {
 }
 const profiles = (src: Source) =>
   [...new Set(src.manifest.skills.flatMap((e) => e.profiles))].sort();
-const titles: Record<string, string> = {
-  essencial: "Essencial",
-  frontend: "Frontend e React",
-  design: "Design de interfaces",
-  animacao: "Animação com GSAP",
-  terminal: "Desenvolvimento de TUI",
-  completo: "Todos os perfis",
-};
 async function main() {
   const args = process.argv.slice(2);
   if (args[0] === "brand") return runCli(args.slice(1));
@@ -307,41 +301,27 @@ async function main() {
       fail("Comando inválido. Consulte jera --help.");
     let brand = !!v.brand,
       mcp = !!v.mcp;
-    let skills = cmd !== "setup" || !!v.profile;
-    if (cmd === "setup" && !skills && !brand && !mcp) {
-      if (!interactive()) fail("Selecione --profile, --brand ou --mcp.");
-      const components = await select({
-        title: "O que configurar?",
-        description: "Espaço alterna as opções · Enter continua",
-        multi: true,
-        checked: ["skills"],
-        submit: "Enter para continuar",
-        items: [
-          {
-            id: "skills",
-            label: "Skills de desenvolvimento",
-            hint: "Perfis",
-            detail: "Escolha os perfis e os agentes de destino.",
-          },
-          {
-            id: "brand",
-            label: "Brand JeraSoft",
-            hint: "Projeto atual",
-            detail: "Contrato, tokens e instruções no diretório atual.",
-          },
-          {
-            id: "mcp",
-            label: "Jera Control MCP",
-            hint: "Codex · usuário",
-            detail: "Conector Bun, chave pessoal no cofre e quatro skills.",
-          },
-        ],
-      });
-      if (!components.length) return home ? -1 : 0;
-      skills = components.includes("skills");
-      brand = components.includes("brand");
-      mcp = components.includes("mcp");
+    let chosen = v.profile?.split(",").map((p) => p.trim()) ?? [];
+    if (cmd === "setup" && v.profile === "auto") {
+      const project = detectProject(process.cwd());
+      say(
+        "Tecnologias detectadas · " + (project.labels.join(" · ") || "nenhuma"),
+      );
+      chosen = project.profiles;
+      say("Perfis sugeridos · " + chosen.join(", "));
     }
+    if (cmd === "setup" && !chosen.length && !brand && !mcp) {
+      if (!interactive() || v.yes)
+        fail("Selecione --profile, --brand ou --mcp.");
+      const selected = await select(
+        setupMenu(detectProject(process.cwd()), !!v["demo-dir"]),
+      );
+      if (!selected.length) return home ? -1 : 0;
+      brand = selected.includes("brand");
+      mcp = selected.includes("mcp");
+      chosen = selected.filter((id) => id !== "brand" && id !== "mcp");
+    }
+    const skills = cmd !== "setup" || chosen.length > 0;
     if (v["demo-dir"] && (brand || mcp) && !v["dry-run"])
       fail("Brand e MCP são reais. Saia da demonstração ou use --dry-run.");
     let batch: Awaited<ReturnType<typeof multiPlan>> | undefined;
@@ -359,22 +339,7 @@ async function main() {
       }
       let selection = names;
       if (cmd === "setup") {
-        selection = v.profile
-          ? v.profile.split(",")
-          : await pick(
-              "Configurar ambiente",
-              origin + "  /  " + summary(),
-              profiles(src).map((p) => {
-                const group = list.filter((e) => e.profiles.includes(p));
-                return {
-                  id: p,
-                  label: titles[p] ?? p,
-                  hint: countLabel(group.length, "skill"),
-                  detail: group.map((e) => e.name).join("  ·  "),
-                };
-              }),
-              true,
-            );
+        selection = chosen;
       } else if (cmd === "skills install" && !names.length) {
         selection = await pick(
           "Selecionar skills",
@@ -429,12 +394,16 @@ async function main() {
     const rows = batch?.rows ?? [];
     if (rows.some((r) => r.action === "conflito"))
       fail("Conflito local. Nenhuma alteração aplicada.");
-    const pending = rows.filter((r) => r.action !== "atual");
+    const pending = rows.filter(
+      (r) => r.action !== "atual" && r.action !== "preservar",
+    );
     if (!pending.length && !brand && !mcp) {
       say(
-        rows.length
-          ? "Tudo atualizado."
-          : "Nenhuma skill gerenciada nesses destinos.",
+        rows.some((r) => r.action === "preservar")
+          ? "Itens fora do catálogo preservados. Nenhuma atualização pendente."
+          : rows.length
+            ? "Tudo atualizado."
+            : "Nenhuma skill gerenciada nesses destinos.",
       );
       return 0;
     }
