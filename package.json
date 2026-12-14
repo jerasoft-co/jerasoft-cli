@@ -1,0 +1,36 @@
+{
+  "name": "@jerasoft/cli",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Ambiente de desenvolvimento e identidade JeraSoft",
+  "license": "UNLICENSED",
+  "bin": {
+    "jera": "dist/cli.js"
+  },
+  "files": [
+    "dist/cli.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "packageManager": "bun@1.4.2",
+  "scripts": {
+    "dev": "bun src/cli.ts",
+    "build": "bun tooling/build.ts",
+    "check": "bun --bun tsc --noEmit && bun test && bun run build && bun tooling/pack-check.ts",
+    "format": "bun --bun prettier --write src/*.ts tooling/*.ts test/*.ts"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.7.0",
+    "@napi-rs/keyring": "1.3.0",
+    "skills": "1.11.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.6",
+    "typescript": "6.0.3",
+    "prettier": "3.9.6"
+  }
+}
